@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  mole-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mole-linux-test
+    volumes:
+      # Mount current directory for development
+      - .:/app:rw
+      # Keep Go module cache outside container
+      - go-modules:/go/pkg/mod
+    working_dir: /app
+    command: /bin/bash
+    stdin_open: true
+    tty: true
+    environment:
+      - GO111MODULE=on
+      - CGO_ENABLED=0
+
+  mole-build:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mole-linux-build
+    volumes:
+      - ./bin:/app/bin:rw
+      - go-modules:/go/pkg/mod
+    working_dir: /app
+    command: bash -c "make build && echo 'Build complete!' && ls -la bin/"
+    environment:
+      - GO111MODULE=on
+
+volumes:
+  go-modules:
